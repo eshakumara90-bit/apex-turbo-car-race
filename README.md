@@ -1,11 +1,12 @@
-# APEX TURBO — Arcade Highway Car Race
+# APEX TURBO 3D — Arcade Highway Car Race
 
-A responsive, zero-dependency HTML5 Canvas highway car racing game built with vanilla HTML, CSS, and JavaScript.
+A responsive 3D WebGL highway car racing game built with Three.js, HTML5, CSS3, and vanilla JavaScript.
 
 **Play Live:** https://eshakumara90-bit.github.io/apex-turbo-car-race/
 
 ## Features
 
+- **3D WebGL Engine (Three.js):** Chase camera with dynamic FOV nitro boost, 3D vehicles, scrolling highway, streetlights, trees, and 3D rain particles.
 - **3 Playable Cars:**
   - **Viper GT** — Balanced speed, handling, and 3 armor
   - **Phantom X** — Highest top speed and handling, 2 armor
@@ -43,9 +44,9 @@ A responsive, zero-dependency HTML5 Canvas highway car racing game built with va
 
 ```text
 .
-├── index.html   # Game layout, HUD, menus, and touch controls
+├── index.html   # Game layout, HUD, menus, touch controls, and Three.js CDN
 ├── style.css    # Responsive dark-arcade UI styling
-├── game.js      # 60fps Canvas engine, traffic AI, pickups, and Web Audio
+├── game.js      # Three.js 3D engine, traffic AI, pickups, and Web Audio
 └── README.md    # Project documentation
 ```
 
