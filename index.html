@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>APEX TURBO — Highway Car Race</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="game-shell">
+    <!-- Top HUD -->
+    <header id="hud" class="hidden">
+      <div class="hud-group">
+        <div class="hud-stat">
+          <span class="hud-label">SCORE</span>
+          <span id="hud-score" class="hud-value">0</span>
+        </div>
+        <div class="hud-stat">
+          <span class="hud-label">DIST</span>
+          <span id="hud-distance" class="hud-value">0.0 km</span>
+        </div>
+        <div class="hud-stat">
+          <span class="hud-label">SPEED</span>
+          <span id="hud-speed" class="hud-value">0 km/h</span>
+        </div>
+        <div id="hud-combo-wrap" class="hud-stat hidden">
+          <span class="hud-label">COMBO</span>
+          <span id="hud-combo" class="hud-value combo">x1</span>
+        </div>
+      </div>
+
+      <div class="hud-group hud-right">
+        <div class="hud-bar-wrap">
+          <span class="hud-label">NITRO</span>
+          <div class="bar-track">
+            <div id="nitro-fill" class="bar-fill nitro"></div>
+          </div>
+        </div>
+        <div class="hud-bar-wrap">
+          <span class="hud-label">ARMOR</span>
+          <div id="health-pips" class="health-pips"></div>
+        </div>
+        <button id="btn-touch-toggle" class="icon-btn" title="Toggle On-Screen Controls" aria-label="Toggle On-Screen Controls">🎮</button>
+        <button id="btn-mute" class="icon-btn" title="Toggle Sound (M)" aria-label="Toggle Sound">🔊</button>
+        <button id="btn-pause" class="icon-btn" title="Pause (P)" aria-label="Pause Game">⏸</button>
+      </div>
+    </header>
+
+    <!-- Main Canvas -->
+    <div id="canvas-wrap">
+      <canvas id="game-canvas"></canvas>
+
+      <!-- Floating combo / level banner -->
+      <div id="toast-banner" class="toast hidden"></div>
+
+      <!-- Start Screen -->
+      <section id="screen-start" class="overlay">
+        <div class="card">
+          <div class="badge">ARCADE HIGHWAY RACER</div>
+          <h1>APEX <span>TURBO</span></h1>
+          <p class="subtitle">Weave through traffic, chain near-misses, and ignite your nitro.</p>
+
+          <div class="car-select">
+            <div class="select-label">CHOOSE YOUR RIDE</div>
+            <div class="car-options" id="car-options">
+              <button class="car-card selected" data-car="viper">
+                <span class="car-swatch" style="--c:#ff3b5c"></span>
+                <strong>Viper GT</strong>
+                <small>Balanced • 3 Armor</small>
+              </button>
+              <button class="car-card" data-car="phantom">
+                <span class="car-swatch" style="--c:#00e5ff"></span>
+                <strong>Phantom X</strong>
+                <small>Top Speed • 2 Armor</small>
+              </button>
+              <button class="car-card" data-car="titan">
+                <span class="car-swatch" style="--c:#ffb800"></span>
+                <strong>Titan RS</strong>
+                <small>Heavy • 4 Armor</small>
+              </button>
+            </div>
+          </div>
+
+          <div class="car-select">
+            <div class="select-label">DIFFICULTY</div>
+            <div class="diff-options" id="diff-options">
+              <button class="diff-btn" data-diff="easy">
+                <strong>Easy</strong>
+                <small>0.85x Score</small>
+              </button>
+              <button class="diff-btn selected" data-diff="normal">
+                <strong>Normal</strong>
+                <small>1.0x Score</small>
+              </button>
+              <button class="diff-btn" data-diff="hard">
+                <strong>Hard</strong>
+                <small>1.5x Score</small>
+              </button>
+            </div>
+          </div>
+
+          <div class="car-select">
+            <div class="select-label">TRACK &amp; WEATHER</div>
+            <div class="diff-options" id="theme-options">
+              <button class="diff-btn theme-btn selected" data-theme="night">
+                <strong>Neon Night</strong>
+                <small>Clear • High Contrast</small>
+              </button>
+              <button class="diff-btn theme-btn" data-theme="sunset">
+                <strong>Sunset</strong>
+                <small>Warm Dusk</small>
+              </button>
+              <button class="diff-btn theme-btn" data-theme="rain">
+                <strong>Rain Storm</strong>
+                <small>Wet Road • +10% Pts</small>
+              </button>
+            </div>
+          </div>
+
+          <div class="control-mode-row">
+            <label class="toggle-label">
+              <input type="checkbox" id="chk-show-controls" />
+              <span>Show On-Screen Controls</span>
+            </label>
+            <label class="toggle-label">
+              <input type="checkbox" id="chk-auto-gas" checked />
+              <span>Auto-Accelerate</span>
+            </label>
+          </div>
+
+          <div class="high-score-pill">
+            BEST SCORE: <strong id="start-best">0</strong>
+          </div>
+
+          <button id="btn-start" class="primary-btn">START RACE</button>
+
+          <div class="controls-hint">
+            <span><kbd>←</kbd><kbd>→</kbd> or <kbd>A</kbd><kbd>D</kbd> Steer</span>
+            <span><kbd>↑</kbd><kbd>↓</kbd> or <kbd>W</kbd><kbd>S</kbd> Gas / Brake</span>
+            <span><kbd>Space</kbd> Nitro</span>
+            <span><kbd>P</kbd> Pause</span>
+            <span>Click/Touch road halves to steer</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Pause Screen -->
+      <section id="screen-pause" class="overlay hidden">
+        <div class="card compact">
+          <h2>RACE PAUSED</h2>
+          <p class="subtitle">Take a breather before hitting the asphalt again.</p>
+          <div class="btn-row">
+            <button id="btn-resume" class="primary-btn">RESUME</button>
+            <button id="btn-restart-pause" class="secondary-btn">RESTART</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Game Over Screen -->
+      <section id="screen-gameover" class="overlay hidden">
+        <div class="card">
+          <div id="new-record-badge" class="badge record hidden">NEW HIGH SCORE!</div>
+          <h2>RACE OVER</h2>
+          <div class="stats-grid">
+            <div class="stat-box">
+              <span>FINAL SCORE</span>
+              <strong id="go-score">0</strong>
+            </div>
+            <div class="stat-box">
+              <span>DISTANCE</span>
+              <strong id="go-distance">0.0 km</strong>
+            </div>
+            <div class="stat-box">
+              <span>TOP SPEED</span>
+              <strong id="go-topspeed">0 km/h</strong>
+            </div>
+            <div class="stat-box">
+              <span>NEAR MISSES</span>
+              <strong id="go-nearmiss">0</strong>
+            </div>
+          </div>
+          <div class="high-score-pill">
+            BEST SCORE: <strong id="go-best">0</strong>
+          </div>
+          <div id="leaderboard-wrap" class="leaderboard-wrap">
+            <div class="select-label">TOP 5 RUNS</div>
+            <ol id="leaderboard-list" class="leaderboard-list"></ol>
+          </div>
+          <div class="btn-row">
+            <button id="btn-retry" class="primary-btn">RACE AGAIN</button>
+            <button id="btn-menu" class="secondary-btn">GARAGE</button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- On-Screen Controls -->
+    <div id="touch-controls" class="touch-controls hidden">
+      <div class="touch-left">
+        <button id="touch-steer-left" class="touch-btn" aria-label="Steer Left">◀</button>
+        <button id="touch-steer-right" class="touch-btn" aria-label="Steer Right">▶</button>
+      </div>
+      <div class="touch-right">
+        <button id="touch-gas" class="touch-btn gas" aria-label="Gas">GAS</button>
+        <button id="touch-brake" class="touch-btn brake" aria-label="Brake">BRAKE</button>
+        <button id="touch-nitro" class="touch-btn nitro" aria-label="Nitro">NITRO</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
